@@ -9,7 +9,7 @@ capabilities:
 - implement
 created_by: philipp@joyint.com
 created: 2026-11-15T06:58:00.168871799Z
-updated: 2026-12-12T15:36:17.261045251Z
+updated: 2026-12-12T15:36:29.479174586Z
 updated_by: philipp@joyint.com
 description: |-
   We need to understand what switching to a post quantum cryptographic algorithm would mean, in terms of feasibility and costs. Currently we use a classical algorithm. The following elements should be considered:
@@ -39,4 +39,7 @@ comments:
   text: We don't implement a complete migration with rewriting of the git history as of the moment. We have too few customers and too small a risk at the moment to do so. This does not mean that we may not introduce such a possiblity as some kind of migration manual in the future.
 - author: philipp@joyint.com
   date: 2026-12-12T15:36:17.261041817Z
-  text: We will support the old crypto suite, in order to 1. open old encrypted information. However we want to disable the possiblity to use the deprecated schemes for creating new encrypted blobs, wrapped keys or tokens.
+  text: We will support the old crypto suite, in order to open old encrypted information. However we want to disable the possiblity to use the deprecated schemes for creating new encrypted blobs, wrapped keys or tokens.
+  edits:
+  - date: 2026-12-12T15:36:29.479172641Z
+    by: philipp@joyint.com
