@@ -9,7 +9,7 @@ capabilities:
 - implement
 created_by: philipp@joyint.com
 created: 2026-11-15T06:58:00.168871799Z
-updated: 2026-12-12T15:36:38.997505426Z
+updated: 2026-12-12T15:37:32.002966173Z
 updated_by: philipp@joyint.com
 description: |-
   We need to understand what switching to a post quantum cryptographic algorithm would mean, in terms of feasibility and costs. Currently we use a classical algorithm. The following elements should be considered:
@@ -45,4 +45,7 @@ comments:
     by: philipp@joyint.com
 - author: philipp@joyint.com
   date: 2026-12-12T15:36:38.997498711Z
-  text: 'This means:'
+  text: 'This means: We support exactly two schemes after the next migration: 1. the old and deprecated and 2. the new one and hopefully only one going into the future.'
+  edits:
+  - date: 2026-12-12T15:37:32.002963698Z
+    by: philipp@joyint.com
