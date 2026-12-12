@@ -9,7 +9,7 @@ capabilities:
 - implement
 created_by: philipp@joyint.com
 created: 2026-11-15T06:58:00.168871799Z
-updated: 2026-12-12T15:19:07.818244706Z
+updated: 2026-12-12T15:20:24.656800515Z
 updated_by: philipp@joyint.com
 description: |-
   We need to understand what switching to a post quantum cryptographic algorithm would mean, in terms of feasibility and costs. Currently we use a classical algorithm. The following elements should be considered:
@@ -22,3 +22,6 @@ comments:
 - author: philipp@joyint.com
   date: 2026-12-12T15:19:07.818243042Z
   text: We don't perform any performance tests. Due to latest recommendations we do not see another possiblity as to move forward and using post quantum cryptography.
+- author: philipp@joyint.com
+  date: 2026-12-12T15:20:24.656797970Z
+  text: We need to update / extend the wire format for the swich. The current format did not incorporate that the crypto suites or the wire format needs update.
