@@ -9,7 +9,7 @@ capabilities:
 - implement
 created_by: philipp@joyint.com
 created: 2026-11-15T06:58:00.168871799Z
-updated: 2026-12-12T15:27:59.616533794Z
+updated: 2026-12-12T15:30:13.781226685Z
 updated_by: philipp@joyint.com
 description: |-
   We need to understand what switching to a post quantum cryptographic algorithm would mean, in terms of feasibility and costs. Currently we use a classical algorithm. The following elements should be considered:
@@ -28,3 +28,6 @@ comments:
 - author: philipp@joyint.com
   date: 2026-12-12T15:27:59.616510184Z
   text: we will keep the hex encoding for the textual representation of the cryptographic material, although base64 or other schemes have better cost efficiency. In keeping hexadecimal textual representation we keep the current format, and we don't introduce any accidental complexity due multiple variants that base64 or base85 just have. and we don't need another third party dependency.
+- author: philipp@joyint.com
+  date: 2026-12-12T15:30:13.781223637Z
+  text: the wire format does incorporate a magic number that uses some kind of hexadecimal leetspeek, making it almost human readable in text as well as in hexadecimal byte representations of any binary blobs we have.
