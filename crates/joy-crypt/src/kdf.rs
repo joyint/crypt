@@ -2,9 +2,7 @@
 //!
 //! Argon2id derives 32 bytes of key material from a passphrase and a
 //! per-(member, project) salt. Production parameters match Bitwarden
-//! defaults: 64 MiB memory, 3 iterations, 4 lanes. Debug builds and the
-//! `fast-kdf` feature use weaker parameters for fast tests; never enable
-//! `fast-kdf` in release builds.
+//! defaults: 64 MiB memory, 3 iterations, 4 lanes, in every build.
 //!
 //! HKDF-SHA256 is exposed as `derive_hkdf_sha256` for higher-level
 //! derivations such as the per-(human, AI) delegation seed.
@@ -76,12 +74,8 @@ pub fn generate_salt() -> Salt {
 
 /// Derive 32 bytes of key material from a passphrase and salt using Argon2id.
 ///
-/// Production: m_cost=65536 (64 MiB), t_cost=3, p_cost=4, output=32 bytes.
-/// Debug or `fast-kdf` feature: m_cost=256, t_cost=1, p_cost=1 (insecure).
+/// m_cost=65536 (64 MiB), t_cost=3, p_cost=4, output=32 bytes.
 pub fn derive_argon2id(passphrase: &str, salt: &Salt) -> Result<DerivedKey, Error> {
-    #[cfg(any(feature = "fast-kdf", debug_assertions))]
-    let params = Params::new(256, 1, 1, Some(32)).map_err(|e| Error::Kdf(e.to_string()))?;
-    #[cfg(not(any(feature = "fast-kdf", debug_assertions)))]
     let params = Params::new(65536, 3, 4, Some(32)).map_err(|e| Error::Kdf(e.to_string()))?;
     let argon2 = Argon2::new(Algorithm::Argon2id, Version::V0x13, params);
 

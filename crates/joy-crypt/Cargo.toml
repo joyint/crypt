@@ -6,11 +6,6 @@ edition.workspace = true
 license.workspace = true
 repository.workspace = true
 
-[features]
-default = []
-# Fast Argon2id parameters for tests and debug builds. NOT secure for production.
-fast-kdf = []
-
 [dependencies]
 argon2 = { workspace = true }
 ed25519-dalek = { workspace = true }
