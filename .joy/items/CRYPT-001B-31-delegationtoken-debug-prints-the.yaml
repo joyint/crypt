@@ -1,0 +1,19 @@
+id: CRYPT-001B-31
+title: DelegationToken Debug prints the delegation private key
+type: bug
+status: review
+priority: critical
+tags:
+- security
+capabilities:
+- implement
+- review
+created_by: claude delegated-by:horst.schwarz@joydev.com
+created: 2026-12-22T19:30:52.092660546Z
+updated: 2026-12-22T19:44:03.528583927Z
+updated_by: claude delegated-by:horst.schwarz@joydev.com
+description: 'DelegationToken derives Debug, so any {:?} of it (a log line, a panic, an error context) prints delegation_private_key, the 32-byte seed the AI acts with. Fix: a hand-written Debug that names whether a key is present and prints no secret. Found in the audit of 2026-12-22, joy side is JOY-02FE-EF.'
+comments:
+- author: claude delegated-by:horst.schwarz@joydev.com
+  date: 2026-12-22T19:44:03.510067597Z
+  text: 'Fixed: DelegationToken has a hand-written Debug that prints the claims, signatures and public key, and shows delegation_private_key only as [redacted]. Test the_debug_of_a_token_prints_no_key. just check exit 0. Not pushed.'
