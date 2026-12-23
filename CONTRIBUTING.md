@@ -36,11 +36,28 @@ test and a test is not a demo.
 
 In this repository the unit tests are the `#[cfg(test)]` modules inside each
 crate's `src/`. There are no component tests and no end-to-end tests here: the
-crates are libraries without an interface of their own, and joy, the platform
-and the app test them through theirs. Argon2id runs at its production cost in
+crates are libraries without an interface of their own, and the products that use
+them test them through theirs. Argon2id runs at its production cost in
 the tests as everywhere; the workspace optimises the hash crates in the dev
 profile so that stays fast.
 
-## Stages
+## Development workflow
 
-There is one depth here, because there are no component or end-to-end tests: `just check` is the gate before every push, and the umbrella's CI runs it on every pull request (this repository has no workflow of its own). Joy, the platform and the app test these crates through their interfaces, so a change here reaches validation by people (integration) only once their complete end-to-end chain is green, which the umbrella's `just integration` and nightly run check. The crates are released as crates (`just release`, then `just publish`), from a validated state: `just release` writes the versions, records the release and tags it locally; it tests nothing, because the state it starts from passed every test before integration. The umbrella's `just release-all` runs it on this repository's `integration` branch. The road through integration to production is in the umbrella's `CONTRIBUTING.md` (section "Development workflow"). A validation fix or hotfix branches off this repository's `integration` branch (the commit the umbrella's integration pins) and is merged into `main` with a merge commit, never squashed; the umbrella then pins the fix commit itself (`just integration --pin`). Every release, a hotfix too, draws a new version.
+### Branching model
+
+`main` is always the newest state; every change arrives in it by pull request.
+
+A branch `integration` marks the commit that is currently being validated, together with the other Joyint products, before a release. The maintainers' tooling moves it; nobody commits on it, and it only moves forward.
+
+A fix for something found during validation branches off `integration` and goes by pull request into `main`, merged with a merge commit, never squashed, so the fix commit stays reachable from `integration`.
+
+### Release process
+
+There is one test depth here, because the crates have no component or end-to-end tests.
+
+- **While you work.** `just check` is the gate before every push.
+- **Pull request.** This repository has no CI workflow of its own, so `just check` on your machine is the check.
+- **Before validation.** The products that use these crates test them through their interfaces. A change here reaches validation by people only once their complete end-to-end chain is green. Validation happens on the maintainers' integration environment, together with the other Joyint products.
+- **Nightly.** The maintainers' nightly run exercises the crates through those products on `main`.
+- **Release.** Only from a validated state. The crates are released on their own as crates: `just release` runs `just check`, then `just publish`.
+- **Hotfix (exception).** A precise fix into a validated, tested state may be released after `just check` alone.
