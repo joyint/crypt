@@ -56,7 +56,9 @@ auto-commit:
     files=(.joy/ Cargo.lock)
     staged=false
     for f in "${files[@]}"; do
-        if git status --porcelain "$f" 2>/dev/null | grep -q .; then
+        # no pipe into `grep -q`: under pipefail git dies of SIGPIPE when
+        # many files changed, and the files stay uncommitted without a word
+        if [ -n "$(git status --porcelain -- "$f" 2>/dev/null)" ]; then
             git add "$f"
             staged=true
         fi
