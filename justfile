@@ -21,9 +21,17 @@ test-components *ARGS:
 test:
     cargo llvm-cov nextest --workspace --lib
 
-# The end-to-end tests
+# The end-to-end tests: group release, `just release` against a local origin
 test-end-to-end *ARGS:
-    @echo "no end-to-end tests in this repository"
+    #!/usr/bin/env bash
+    set -euo pipefail
+    cd "{{justfile_directory()}}"
+    group=all
+    for arg in {{ARGS}}; do case "$arg" in --force) ;; *) group=$arg ;; esac; done
+    case "$group" in all|release) ;;
+        *) echo "unknown group: $group (all, release)" >&2; exit 1 ;;
+    esac
+    bats tests/end-to-end/release/release.bats
 
 # Format all code
 fmt:
