@@ -32,8 +32,7 @@ test and a test is not a demo.
 | `just test-end-to-end` | the end-to-end tests |
 | `just check` | the static checks and `just test` |
 
-`just check` is the gate before every push. End-to-end tests run on demand and
-in the nightly CI.
+`just check` is the gate before every push.
 
 In this repository the unit tests are the `#[cfg(test)]` modules inside each
 crate's `src/`. There are no component tests and no end-to-end tests here: the
@@ -41,3 +40,7 @@ crates are libraries without an interface of their own, and joy, the platform
 and the app test them through theirs. Argon2id runs at its production cost in
 the tests as everywhere; the workspace optimises the hash crates in the dev
 profile so that stays fast.
+
+## Stages
+
+There is one depth here, because there are no component or end-to-end tests: `just check` is the gate before every push, and the umbrella's CI runs it on every pull request (this repository has no workflow of its own). Joy, the platform and the app test these crates through their interfaces, so a change here reaches validation by people (integration) only once their complete end-to-end chain is green, which the umbrella's `just integration` and nightly run check. The crates are released on their own as crates (`just release`, which runs `just check`, then `just publish`), from a validated state. The road through integration to production is in the umbrella's `CONTRIBUTING.md` (section "From change to production"). A hotfix, a precise fix into a validated, tested state, may be released after `just check` alone.
