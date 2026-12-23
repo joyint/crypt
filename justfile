@@ -9,9 +9,21 @@
 default:
     @just --list
 
-# Run all tests
+# The unit tests: the #[cfg(test)] modules inside src/ (a filter narrows the run)
+test-units *ARGS:
+    cargo nextest run --workspace --lib {{ARGS}}
+
+# The component tests
+test-components *ARGS:
+    @echo "no component tests in this repository"
+
+# The unit and component tests, with the coverage statistics over both
 test:
-    cargo test --workspace
+    cargo llvm-cov nextest --workspace --lib
+
+# The end-to-end tests
+test-end-to-end *ARGS:
+    @echo "no end-to-end tests in this repository"
 
 # Format all code
 fmt:
@@ -34,7 +46,7 @@ _toolchain-check:
         exit 1
     fi
 
-# Run fmt-check, lint, test
+# The static checks and the unit and component tests
 check: _toolchain-check fmt-check lint test
 
 # Auto-commit known generated files (.joy/, lockfiles)

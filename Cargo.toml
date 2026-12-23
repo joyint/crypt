@@ -24,3 +24,12 @@ thiserror = "2.0"
 
 [profile.release]
 lto = "thin"
+
+# Argon2id runs at its production cost in every build. The hash crates
+# are optimised in the dev profile too, so a test that derives a key
+# takes a fraction of a second and not several.
+[profile.dev.package.argon2]
+opt-level = 3
+
+[profile.dev.package.blake2]
+opt-level = 3
