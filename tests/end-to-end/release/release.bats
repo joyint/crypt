@@ -33,6 +33,8 @@ case "$1 $2" in
         case "$3" in major) ma=$((ma+1)) mi=0 pa=0 ;; minor) mi=$((mi+1)) pa=0 ;; *) pa=$((pa+1)) ;; esac
         echo "$ma.$mi.$pa" > "$version_file" ;;
     "release record")
+        # Answered no: joy prints this and records nothing.
+        if [ -e "$FAKE/answer-no" ]; then echo "Aborted."; exit 0; fi
         v=v$(cat "$version_file")
         git add "$version_file" && git commit -q -m "release $v [no-item]" && git tag -a "$v" -m "notes of $v" ;;
     "release publish")
@@ -160,4 +162,19 @@ has_crates() { just --show publish-crates >/dev/null 2>&1; }
     [[ "$output" == *"No items closed since last release."* ]]
     ! git describe --tags --exact-match HEAD
     ! grep -q "^joy release bump" "$CALLS"
+}
+
+@test "a release that is not recorded publishes nothing and puts the checkout back" {
+    # the version file as a repository has it, written by the bump
+    echo 0.0.1 > .release-test-version
+    git add .release-test-version && git commit -q -m "version file [no-item]" && git push -q origin integration
+    touch "$FAKE/answer-no"
+    run just release minor
+    [ "$status" -ne 0 ]
+    [[ "$output" == *"Not releasing: the release was not recorded, so nothing was published."* ]]
+    ! grep -q "^cargo publish" "$CALLS"
+    ! grep -q "forge release" "$CALLS"
+    ! git describe --tags --exact-match HEAD
+    [ "$(cat .release-test-version)" = 0.0.1 ]
+    [ -z "$(git status --porcelain)" ]
 }
