@@ -15,7 +15,8 @@ estimate = ["dep:zxcvbn"]
 
 [dependencies]
 # zxcvbn (Dropbox; Wheeler and Lowe, USENIX Security 2016): the estimate
-# behind the meter. Default features off: the builder is not needed, and
+# behind the meter; 3.1.2 or newer, the first to count past 2^64 guesses.
+# Default features off: the builder is not needed, and
 # nothing of this crate's API depends on the crate's own score.
-zxcvbn = { version = "3.1", default-features = false, optional = true }
+zxcvbn = { version = "3.1.2", default-features = false, optional = true }
 thiserror = { workspace = true }

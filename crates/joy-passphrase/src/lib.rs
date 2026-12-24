@@ -17,11 +17,10 @@
 //! derived from. Nothing is normalised: the bytes judged here are the
 //! bytes Argon2id will hash.
 //!
-//! The bits stop at a ceiling of 64 bit, and there the five levels end
-//! too. The top level is that ceiling, shown as "entropy >64 bit".
-//! The ceiling is this crate's own rule: up to 3.1.1 the Rust crate's
-//! logarithm stopped at 2^64 guesses by itself, since 3.1.2 it counts
-//! further, and the bits are cut at the ceiling here (CRYPT-0018-87).
+//! The bits are the estimate as zxcvbn computes it, with no ceiling:
+//! since 3.1.2 the Rust crate counts past 2^64 guesses (up to 3.1.1 its
+//! logarithm stopped there, which read as exactly 64 bit; CRYPT-0018-87).
+//! The text shows them as a whole number, rounded to the nearest bit.
 //!
 //! The crate has no dependency on joy-crypt and builds for native
 //! targets and for wasm32-unknown-unknown alike, so the CLI, the desktop
@@ -54,7 +53,7 @@ pub enum Level {
     Good,
     /// From 60 bit: out of reach for any farm.
     VeryGood,
-    /// The estimator's ceiling, 64 bit and whatever lies beyond: with
+    /// From 64 bit: with
     /// the Argon2id work factor the effective cost is above 80 bit.
     Excellent,
 }
@@ -63,11 +62,7 @@ pub enum Level {
 /// [`Level::VeryGood`] and [`Level::Excellent`], in that order. The
 /// time estimates in the level docs assume about a thousand Argon2id
 /// guesses per second per GPU with joy-crypt's parameters (64 MiB, t=3).
-pub const THRESHOLDS: [f64; 4] = [28.0, 45.0, 60.0, CEILING];
-
-/// Where the estimator stops counting: `log2(u64::MAX)`. A passphrase
-/// at the ceiling is at least this strong; how much more is not known.
-pub const CEILING: f64 = 64.0;
+pub const THRESHOLDS: [f64; 4] = [28.0, 45.0, 60.0, 64.0];
 
 /// The one sentence a person confirms to keep an insufficient passphrase
 /// (operator 2026-10-12): the CLI asks it with (y/N), the app shows it
@@ -116,7 +111,7 @@ impl Level {
 /// What the meter shows: the entropy in bits and the level it falls into.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Strength {
-    /// `log2` of zxcvbn's guess estimate, at most [`CEILING`]. Zero for
+    /// `log2` of zxcvbn's guess estimate, with no ceiling. Zero for
     /// an empty passphrase.
     pub bits: f64,
     pub level: Level,
@@ -124,19 +119,15 @@ pub struct Strength {
 
 impl Strength {
     /// The words next to the bar, the same on every surface:
-    /// `good (entropy 47 bit)`, or `excellent (entropy >64 bit)` at the
-    /// ceiling. The longest possible text is
-    /// `insufficient (entropy 27 bit)`.
+    /// `good (entropy 47 bit)`, `excellent (entropy 156 bit)`: the bits
+    /// rounded to the nearest whole bit. The longest text short of
+    /// thousands of bits is `insufficient (entropy 27 bit)`.
     pub fn text(&self) -> String {
-        if self.bits >= CEILING {
-            format!("{} (entropy >{} bit)", self.level.label(), CEILING as u64)
-        } else {
-            format!(
-                "{} (entropy {} bit)",
-                self.level.label(),
-                self.bits.round() as u64
-            )
-        }
+        format!(
+            "{} (entropy {} bit)",
+            self.level.label(),
+            self.bits.round() as u64
+        )
     }
 
     /// Whether setting this passphrase takes the person's word for the
@@ -156,8 +147,7 @@ pub fn strength(passphrase: &str) -> Strength {
             level: Level::Insufficient,
         };
     }
-    // zxcvbn 3.1.2 counts past 2^64 guesses; the meter stops at its ceiling.
-    let bits = (zxcvbn::zxcvbn(passphrase, &[]).guesses_log10() * LOG2_10).min(CEILING);
+    let bits = zxcvbn::zxcvbn(passphrase, &[]).guesses_log10() * LOG2_10;
     Strength {
         bits,
         level: Level::of(bits),
@@ -216,14 +206,14 @@ mod tests {
         assert_eq!(strength("qwerty").level, Level::Insufficient);
         assert_eq!(strength("Tr0ub4dor&3").level, Level::Sufficient);
         // zxcvbn counts ten guesses per character of random text:
-        // fourteen are Good, nineteen VeryGood, twenty-five at the ceiling
+        // fourteen are Good, nineteen VeryGood, twenty-five Excellent
         assert_eq!(strength("k7#Qz9!vLp2&Rm").level, Level::Good);
         assert_eq!(strength("k7#Qz9!vLp2&Rm8xW!c").level, Level::VeryGood);
         assert_eq!(
             strength("k7#Qz9!vLp2&Rm8xW!c4Nb@Yq").level,
             Level::Excellent
         );
-        // four random words with their spaces are at the ceiling
+        // four random words with their spaces are Excellent
         assert_eq!(
             strength("ladle quartz nimbus fjord").level,
             Level::Excellent
@@ -231,15 +221,20 @@ mod tests {
         assert_eq!(strength("the quick brown fox").level, Level::Good);
     }
 
-    /// The number is the crate's own and the same on every call; it ends
-    /// at the ceiling instead of going on.
+    /// The number is zxcvbn's and the same on every call; it goes on
+    /// past 64 bit (2^64 guesses) instead of stopping there.
     #[cfg(feature = "estimate")]
     #[test]
-    fn the_number_stops_at_the_ceiling_and_does_not_move_between_calls() {
+    fn the_number_goes_past_64_bit_and_does_not_move_between_calls() {
         let long = "ladle quartz nimbus fjord carapace velvet orchid tundra";
         let first = strength(long);
-        assert_eq!(first.bits, CEILING);
+        assert!(first.bits > 64.0, "{}", first.bits);
+        assert!(first.bits > strength("ladle quartz nimbus fjord").bits);
         assert_eq!(first.level, Level::Excellent);
+        assert_eq!(
+            first.text(),
+            format!("excellent (entropy {} bit)", first.bits.round() as u64)
+        );
         for _ in 0..20 {
             assert_eq!(strength(long).bits, first.bits);
         }
@@ -247,11 +242,11 @@ mod tests {
 
     #[cfg(feature = "estimate")]
     #[test]
-    fn the_text_names_the_level_and_the_bits_and_the_ceiling() {
+    fn the_text_names_the_level_and_the_whole_bits() {
         assert_eq!(strength("q w e").text(), "insufficient (entropy 17 bit)");
         assert_eq!(
             strength("ladle quartz nimbus fjord").text(),
-            "excellent (entropy >64 bit)"
+            "excellent (entropy 72 bit)"
         );
         assert_eq!(strength("").text(), "insufficient (entropy 0 bit)");
         assert!(strength("q w e").needs_risk_acknowledgement());
