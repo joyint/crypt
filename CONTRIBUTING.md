@@ -59,5 +59,21 @@ There is one test depth here, because the crates have no component or end-to-end
 - **Pull request.** This repository has no CI workflow of its own, so `just check` on your machine is the check.
 - **Before validation.** The products that use these crates test them through their interfaces. A change here reaches validation by people only once their complete end-to-end chain is green. Validation happens on the maintainers' integration environment, together with the other Joyint products.
 - **Nightly.** The maintainers' nightly run exercises the crates through those products on `main`.
-- **Release.** Only from a validated state. The crates are released on their own as crates: `just release` runs `just check`, then `just publish`.
+- **Release.** Only from a validated state, cut from `integration`; see [Release](#release).
 - **Hotfix (exception).** A precise fix into a validated, tested state may be released after `just check` alone.
+
+## Release
+
+Releases are cut from the branch `integration`: the state that passed every automated test and was validated. `main` may be ahead of it.
+
+1. `git switch integration && git pull --ff-only`
+2. `just release --dry-run`: every step except pushes, uploads and the forge release (`cargo publish --dry-run` instead); the checkout is put back as it was. Go on when it ends without an error.
+3. `just release minor` (or `patch`, `major`; a prerelease as a second word: `just release minor rc1`). It tests nothing and updates no third-party dependency. It commits joy's generated files (`.joy/`), writes the new version into the version files, refreshes the workspace's own entries in `Cargo.lock`, records the release and tags it, publishes the crates to crates.io, pushes `integration` and the tag, creates the release on the forge. Without items closed since the last release it releases nothing.
+4. No build starts from the tag: the crates are the release.
+5. After the release: merge `integration` into `main` with a merge commit, then update the third-party dependencies on `main`, committed only when `just check` stays green.
+
+**A step failed.** Put the cause right and run `just release` again: a tagged commit is only published again, crates already on crates.io are skipped. It stops with one line when the checkout is not on `integration`, when `origin` has no `integration`, or when the local `integration` is behind `origin/integration`.
+
+**Fixes during validation** branch off `integration` and are merged into `main` with a merge commit, never squashed. Every release draws a new version, a hotfix too.
+
+**Tests.** `just test-end-to-end release` runs `just release` against a local `origin` with joy and cargo stood in. Only a real release shows crates.io, the forge and the tag build.
