@@ -17,11 +17,11 @@
 //! derived from. Nothing is normalised: the bytes judged here are the
 //! bytes Argon2id will hash.
 //!
-//! The Rust crate counts guesses in a 64-bit integer and stops at 2^64:
-//! everything beyond reads as exactly 64 bit, and there the five levels
-//! end too. The top level is that ceiling, shown as "entropy >64 bit",
-//! because the number beyond it is not known (CRYPT-0018-87, the reminder
-//! for the day upstream counts further).
+//! The bits stop at a ceiling of 64 bit, and there the five levels end
+//! too. The top level is that ceiling, shown as "entropy >64 bit".
+//! The ceiling is this crate's own rule: up to 3.1.1 the Rust crate's
+//! logarithm stopped at 2^64 guesses by itself, since 3.1.2 it counts
+//! further, and the bits are cut at the ceiling here (CRYPT-0018-87).
 //!
 //! The crate has no dependency on joy-crypt and builds for native
 //! targets and for wasm32-unknown-unknown alike, so the CLI, the desktop
@@ -156,7 +156,8 @@ pub fn strength(passphrase: &str) -> Strength {
             level: Level::Insufficient,
         };
     }
-    let bits = zxcvbn::zxcvbn(passphrase, &[]).guesses_log10() * LOG2_10;
+    // zxcvbn 3.1.2 counts past 2^64 guesses; the meter stops at its ceiling.
+    let bits = (zxcvbn::zxcvbn(passphrase, &[]).guesses_log10() * LOG2_10).min(CEILING);
     Strength {
         bits,
         level: Level::of(bits),
