@@ -138,6 +138,7 @@ release *ARGS:
         exit 1
     fi
     echo "Bumping version files..."
+    unreleased=$(git rev-parse HEAD)
     joy release bump "$bump" "$prerelease"
     echo "Refreshing Cargo.lock..."
     cargo update --workspace
@@ -150,7 +151,12 @@ release *ARGS:
         git commit --quiet -m "chore: Cargo.lock for the release [no-item]"
     fi
     joy release record "$bump" "$prerelease"
-    tag=$(git describe --tags --exact-match HEAD 2>/dev/null || echo "unknown")
+    # Answered no, joy records nothing and still ends well. Without the tag
+    # nothing is published, and the checkout goes back to before the bump.
+    if ! tag=$(git describe --tags --exact-match HEAD 2>/dev/null); then
+        git reset -q --hard "$unreleased"
+        stop "the release was not recorded, so nothing was published."
+    fi
     echo "Tagged ${tag}; publishing it."
     just publish $dry
 
