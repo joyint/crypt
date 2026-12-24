@@ -1,12 +1,12 @@
 id: CRYPT-001C-FF
 title: One grant computation for every caller
 type: task
-status: in-progress
+status: closed
 priority: medium
 capabilities:
 - implement
 created_by: claude delegated-by:horst.schwarz@joydev.com
 created: 2026-12-23T09:29:29.663533210Z
-updated: 2026-12-23T09:29:29.663533210Z
-updated_by: claude delegated-by:horst.schwarz@joydev.com
+updated: 2026-12-24T09:09:49.799922272Z
+updated_by: horst.schwarz@joydev.com
 description: 'The zone-key wraps of a crypt grant (a human target, the AI''s operator delegations, the granter''s own wrap) were computed in two copies: joy-cli''s run_grant and app''s web-auth grant_with_seed; the desktop needs the same for platform projects (JAPP-0386-F1). zone::grant computes them once; web-auth, the desktop''s native command and joy-cli call it.'
