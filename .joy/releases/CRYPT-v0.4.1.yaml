@@ -1,0 +1,11 @@
+version: v0.4.1
+date: 2026-12-25
+previous: v0.4.0
+contributors:
+- id: claude delegated-by:horst.schwarz@joydev.com
+  events: 3
+  items: 1
+items:
+  reworks:
+  - id: CRYPT-0018-87
+    title: 'joy-passphrase: count beyond 64 bit once zxcvbn-rs releases the fix'
