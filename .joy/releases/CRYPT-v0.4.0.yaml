@@ -1,0 +1,14 @@
+version: v0.4.0
+date: 2026-12-24
+previous: v0.3.1
+contributors:
+- id: claude delegated-by:horst.schwarz@joydev.com
+  events: 1
+  items: 1
+- id: horst.schwarz@joydev.com
+  events: 1
+  items: 1
+items:
+  tasks:
+  - id: CRYPT-001C-FF
+    title: One grant computation for every caller
