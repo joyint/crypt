@@ -11,23 +11,34 @@ default:
 
 # The unit tests: the #[cfg(test)] modules inside src/ (a filter narrows the run)
 test-units *ARGS:
-    cargo nextest run --workspace --lib {{ARGS}}
+    JOYINT_TEST_ARGS="{{ARGS}}" "{{just_executable()}}" _clean-env _test-units
+
+[private]
+_test-units:
+    cargo nextest run --workspace --lib {{env("JOYINT_TEST_ARGS", "")}}
 
 # The component tests
 test-components *ARGS:
     @echo "no component tests in this repository"
 
 # The unit and component tests, with the coverage statistics over both
-test:
+test: (_clean-env "_test")
+
+[private]
+_test:
     cargo llvm-cov nextest --workspace --lib
 
 # The end-to-end tests: group release, `just release` against a local origin
 test-end-to-end *ARGS:
+    JOYINT_TEST_ARGS="{{ARGS}}" "{{just_executable()}}" _clean-env _test-end-to-end
+
+[private]
+_test-end-to-end:
     #!/usr/bin/env bash
     set -euo pipefail
     cd "{{justfile_directory()}}"
     group=all
-    for arg in {{ARGS}}; do case "$arg" in --force) ;; *) group=$arg ;; esac; done
+    for arg in {{env("JOYINT_TEST_ARGS", "")}}; do case "$arg" in --force) ;; *) group=$arg ;; esac; done
     case "$group" in all|release) ;;
         *) echo "unknown group: $group (all, release)" >&2; exit 1 ;;
     esac
@@ -236,3 +247,49 @@ publish *ARGS:
         exit 0
     fi
     joy release publish
+
+# Run a recipe as an invented person, never as the one signed in here
+[private]
+_clean-env recipe:
+    #!/usr/bin/env bash
+    # No test sees the data of the person at this machine: not their home,
+    # accounts, tokens, keys or settings. This recipe is byte for byte the
+    # same in every Joyint justfile, keep the copies identical. The environment starts empty and gets a home of its
+    # own; what comes along is named below: the tools a build needs, and
+    # what the run itself was given (JOYINT_*). The invented person is
+    # signed in to the forges with tokens that are none, so a test that
+    # reaches a real forge is refused there and goes red. --no-dotenv: an
+    # .env holds release credentials.
+    set -euo pipefail
+    if [ -n "${JOYINT_CLEAN_ENV:-}" ]; then exec "{{just_executable()}}" --no-dotenv "{{recipe}}"; fi
+    home=$(mktemp -d)
+    trap 'rm -rf "$home"' EXIT
+    mkdir -p "$home/.config/gh" "$home/.config/glab-cli" "$home/.config/tea"
+    printf '[user]\n\tname = Test Person\n\temail = person@example.test\n[init]\n\tdefaultBranch = main\n' > "$home/.gitconfig"
+    printf 'github.com:\n    user: nobody\n    oauth_token: gho_not-a-token\n    git_protocol: https\n' > "$home/.config/gh/hosts.yml"
+    printf 'hosts:\n    gitlab.com:\n        user: nobody\n        token: glpat-not-a-token\n' > "$home/.config/glab-cli/config.yml"
+    printf 'logins:\n- name: codeberg\n  url: https://codeberg.org\n  user: nobody\n  token: not-a-token\n' > "$home/.config/tea/config.yml"
+    cargo="${CARGO_HOME:-$HOME/.cargo}" rustup="${RUSTUP_HOME:-$HOME/.rustup}"
+    # Of the PATH, nothing from the person's home but the tools of the build.
+    path=
+    for tool in cargo just node yarn bats python3 nfpm dist winget; do
+        tool=$(command -v "$tool" || true)
+        case "$tool" in "$HOME"/*) tool=$(dirname "$tool"):; [[ ":$path" == *":$tool"* ]] || path+="$tool" ;; esac
+    done
+    IFS=: read -ra dirs <<< "$PATH"
+    for dir in "${dirs[@]}"; do case "$dir" in "$HOME"|"$HOME"/*) ;; *) path+="$dir:" ;; esac; done
+    env=(HOME="$home" PATH="${path%:}" CARGO_HOME="$cargo" RUSTUP_HOME="$rustup" JOYINT_CLEAN_ENV=1
+        PLAYWRIGHT_BROWSERS_PATH="${PLAYWRIGHT_BROWSERS_PATH:-$HOME/.cache/ms-playwright}")
+    if [ "${OS:-}" = Windows_NT ]; then
+        own=$(cygpath -w "$home")
+        mkdir -p "$home/AppData/Local" "$home/AppData/Roaming"
+        env+=(USERPROFILE="$own" LOCALAPPDATA="$own\AppData\Local" APPDATA="$own\AppData\Roaming")
+    fi
+    while IFS= read -r -d '' var; do
+        case "${var%%=*}" in
+            TERM|COLORTERM|NO_COLOR|LANG|LC_*|TZ|TMPDIR|TMP|TEMP|CI|JOYINT_*|JOY_BIN|PLAYWRIGHT_MODULE|DISPLAY|WAYLAND_DISPLAY|XAUTHORITY) env+=("$var") ;;
+            CARGO_TERM_COLOR|CARGO_INCREMENTAL|CARGO_TARGET_DIR|CARGO_BUILD_*|RUSTFLAGS|RUSTC_WRAPPER|SCCACHE_*|RUNNER_TEMP|RUNNER_TOOL_CACHE|GITHUB_ACTIONS) env+=("$var") ;;
+            OS|SYSTEMROOT|SystemRoot|SYSTEMDRIVE|SystemDrive|WINDIR|windir|COMSPEC|ComSpec|PATHEXT|PROCESSOR_*|NUMBER_OF_PROCESSORS|Program*|PROGRAM*|CommonProgram*|COMMONPROGRAM*|MSYS*|MINGW*) env+=("$var") ;;
+        esac
+    done < <(env -0)
+    env -i "${env[@]}" "{{just_executable()}}" --no-dotenv "{{recipe}}"
