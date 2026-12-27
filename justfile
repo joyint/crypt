@@ -284,6 +284,7 @@ _clean-env recipe:
         path+=":$dir"
     done
     env=(HOME="$home" PATH="$path" CARGO_HOME="$cargo" RUSTUP_HOME="$rustup" JOYINT_CLEAN_ENV=1
+        COREPACK_ENABLE_DOWNLOAD_PROMPT=0
         PLAYWRIGHT_BROWSERS_PATH="${PLAYWRIGHT_BROWSERS_PATH:-$HOME/.cache/ms-playwright}")
     if [ "${OS:-}" = Windows_NT ]; then
         own=$(cygpath -w "$home")
