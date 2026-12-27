@@ -16,6 +16,8 @@ QWEN.md
 .joy/credentials.yaml
 .joy/hooks/
 .joy/project.defaults.yaml
+.joy/logs/.lock
+.joy/logs/*/*.tmp
 .claude/
 .qwen/
 .vibe/

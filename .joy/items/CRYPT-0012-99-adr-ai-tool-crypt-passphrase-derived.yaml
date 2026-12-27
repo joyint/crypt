@@ -1,22 +1,22 @@
 id: CRYPT-0012-99
+
 title: 'ADR: AI Tool Crypt - passphrase-derived delegation, scoped tokens'
+
 type: decision
+
 status: closed
+
 priority: medium
+
 capabilities:
 - conceive
+
 validity: accepted
+
 created_by: ai:claude@joy delegated-by:horst.schwarz@joydev.com
+
 created: 2026-06-15T06:38:09.072652Z
-updated: 2026-06-15T20:38:59.448763Z
-updated_by: ai:claude@joy delegated-by:horst.schwarz@joydev.com
-history:
-- date: 2026-06-15T06:38:09.151603Z
-  by: ai:claude@joy delegated-by:horst.schwarz@joydev.com
-- date: 2026-06-15T20:33:43.243890Z
-  by: ai:claude@joy delegated-by:horst.schwarz@joydev.com
-- date: 2026-06-15T20:38:59.448763Z
-  by: ai:claude@joy delegated-by:horst.schwarz@joydev.com
+
 description: |
   **Status:** Accepted (2026-05)
 
@@ -226,3 +226,14 @@ description: |
   * [Crypt.md §AI access](https://docs.int.joydev.com/doc/crypt-selective-encryption-for-joy-dqDnSlnAqC) - operational spec; updated alongside.
   * [Auth.md §AI authentication](https://docs.int.joydev.com/doc/auth-identity-and-authentication-for-joy-komQW0PZFp) - patched alongside.
   * Implementation: tracked in the umbrella under JI-00F1-B3 (spec) and the joy submodule's follow-up item.
+
+history:
+- date: 2026-06-15T06:38:09.151603Z
+  by: ai:claude@joy delegated-by:horst.schwarz@joydev.com
+
+- date: 2026-06-15T20:33:43.243890Z
+  by: ai:claude@joy delegated-by:horst.schwarz@joydev.com
+
+- date: 2026-06-15T20:38:59.448763Z
+  by: ai:claude@joy delegated-by:horst.schwarz@joydev.com
+
