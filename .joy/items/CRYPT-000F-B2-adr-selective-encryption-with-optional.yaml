@@ -1,22 +1,22 @@
 id: CRYPT-000F-B2
+
 title: 'ADR: Selective encryption with optional whole-project mode'
+
 type: decision
+
 status: closed
+
 priority: medium
+
 capabilities:
 - conceive
+
 validity: accepted
+
 created_by: ai:claude@joy delegated-by:horst.schwarz@joydev.com
+
 created: 2026-06-15T06:38:08.191369Z
-updated: 2026-06-15T20:38:59.085968Z
-updated_by: ai:claude@joy delegated-by:horst.schwarz@joydev.com
-history:
-- date: 2026-06-15T06:38:08.267390Z
-  by: ai:claude@joy delegated-by:horst.schwarz@joydev.com
-- date: 2026-06-15T20:33:42.834436Z
-  by: ai:claude@joy delegated-by:horst.schwarz@joydev.com
-- date: 2026-06-15T20:38:59.085968Z
-  by: ai:claude@joy delegated-by:horst.schwarz@joydev.com
+
 description: |
   **Status:** Accepted (2026-05)
 
@@ -64,3 +64,14 @@ description: |
   **Job and Crypt share a lifecycle.** Job records (per Process.md) live at `.joy/jobs/<ITEM-ID>/JOB-XXXX.yaml`. They are created and closed mechanically by Joy on Item status changes. The optional `crypt:` block on a Job is created when the Job is created (and the item is encrypted) and becomes inert when the Job closes. No standalone ticket lifecycle, no parallel state.
 
   **Backwards compatibility.** Not relevant; encryption was not yet implemented when this ADR was written. CRYPT-0013-D7 represents intent, not deployed behaviour.
+
+history:
+- date: 2026-06-15T06:38:08.267390Z
+  by: ai:claude@joy delegated-by:horst.schwarz@joydev.com
+
+- date: 2026-06-15T20:33:42.834436Z
+  by: ai:claude@joy delegated-by:horst.schwarz@joydev.com
+
+- date: 2026-06-15T20:38:59.085968Z
+  by: ai:claude@joy delegated-by:horst.schwarz@joydev.com
+

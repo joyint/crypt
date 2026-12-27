@@ -1,22 +1,22 @@
 id: CRYPT-0010-5A
+
 title: 'ADR: Wrapped-seed identity model with recovery key'
+
 type: decision
+
 status: closed
+
 priority: medium
+
 capabilities:
 - conceive
+
 validity: accepted
+
 created_by: ai:claude@joy delegated-by:horst.schwarz@joydev.com
+
 created: 2026-06-15T06:38:08.485384Z
-updated: 2026-06-15T20:38:59.205268Z
-updated_by: ai:claude@joy delegated-by:horst.schwarz@joydev.com
-history:
-- date: 2026-06-15T06:38:08.562894Z
-  by: ai:claude@joy delegated-by:horst.schwarz@joydev.com
-- date: 2026-06-15T20:33:42.967248Z
-  by: ai:claude@joy delegated-by:horst.schwarz@joydev.com
-- date: 2026-06-15T20:38:59.205268Z
-  by: ai:claude@joy delegated-by:horst.schwarz@joydev.com
+
 description: |
   **Status:** Accepted (2026-05)
 
@@ -91,3 +91,14 @@ description: |
   * CRYPT-000E-1E - delegation key derivation, wording impact noted above.
   * CRYPT-000F-B2 - selective Crypt model that defers recovery to Auth.
   * Implementation: epic JOY-0145-51 (Encryption layer for project items and files), story JOY-0147-85 (Wrapped-seed Auth model with passphrase and recovery wraps), story JOY-014C-29 (Lazy migration of existing projects to wrapped-seed).
+
+history:
+- date: 2026-06-15T06:38:08.562894Z
+  by: ai:claude@joy delegated-by:horst.schwarz@joydev.com
+
+- date: 2026-06-15T20:33:42.967248Z
+  by: ai:claude@joy delegated-by:horst.schwarz@joydev.com
+
+- date: 2026-06-15T20:38:59.205268Z
+  by: ai:claude@joy delegated-by:horst.schwarz@joydev.com
+
