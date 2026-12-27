@@ -68,14 +68,15 @@ There is one test depth here, because the crates have no component or end-to-end
 Releases are cut from the branch `integration`: the state that passed every automated test and was validated. `main` may be ahead of it.
 
 1. `git switch integration && git pull --ff-only`
-2. `just release --dry-run`: every step except pushes, uploads and the forge release (`cargo publish --dry-run` instead); the checkout is put back as it was. Go on when it ends without an error.
-3. `just release minor` (or `patch`, `major`; a prerelease as a second word: `just release minor rc1`). It tests nothing and updates no third-party dependency. It commits joy's generated files (`.joy/`), writes the new version into the version files, refreshes the workspace's own entries in `Cargo.lock`, records the release and tags it, publishes the crates to crates.io, pushes `integration` and the tag, creates the release on the forge. Without items closed since the last release it releases nothing.
-   It shows the release and asks before it records it; `just release minor --force` records without asking (it needs a joy whose `joy release record` knows `--force`).
-4. No build starts from the tag: the crates are the release.
+2. `just release minor --dry-run` (or `patch`, `major`; a prerelease as a second word: `just release minor rc1`): only the overview, the old and the new version and the closed items the release holds. It changes nothing.
+   `just release minor --test-run` goes further: it takes every step here, publishes nothing and puts the checkout back as it was.
+3. `just release minor`: shows the same overview, asks once and does exactly that. It tests nothing and updates no third-party dependency. It commits joy's generated files (`.joy/`), writes the new version into the version files, refreshes the workspace's own entries in `Cargo.lock`, packages and verifies the crates (`cargo publish --dry-run`), records the release and tags it, pushes `integration` and the tag, creates the release on the forge. A release is made of closed items: without any since the last one there is none.
+   `just release minor --force` asks nothing. Until the release is recorded, a failure puts the checkout back.
+4. No build starts from the tag: the crates are the release. `just distribute` brings them to crates.io: it shows what is possible, asks and uploads from the tag, never from the checkout. `--dry-run` only shows, `just distribute <version>` names an older version. crypt goes before joy, and joy before jyn.
 5. After the release: merge `integration` into `main` with a merge commit, then update the third-party dependencies on `main`, committed only when `just check` stays green.
 
-**A step failed.** Put the cause right and run `just release` again: a tagged commit is only published again, crates already on crates.io are skipped. It stops with one line when the checkout is not on `integration`, when `origin` has no `integration`, or when the local `integration` is behind `origin/integration`.
+**A step failed.** Put the cause right and run `just release` again: a tagged commit is only published again. Run `just distribute` again as well: crates already on crates.io are skipped. `just release` stops with one line when the checkout is not on `integration`, when `origin` has no `integration`, or when the local `integration` is behind `origin/integration`.
 
 **Fixes during validation** branch off `integration` and are merged into `main` with a merge commit, never squashed. Every release draws a new version, a hotfix too.
 
-**Tests.** `just test-end-to-end release` runs `just release` against a local `origin` with joy and cargo stood in. Only a real release shows crates.io, the forge and the tag build.
+**Tests.** `just test-end-to-end release` runs `just release` and `just distribute` against a local `origin`, with joy, cargo, gh and crates.io stood in. Only a real release shows crates.io and the forge.
