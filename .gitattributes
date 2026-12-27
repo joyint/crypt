@@ -8,4 +8,5 @@
 .joy/project.yaml merge=joy-yaml
 .joy/config.defaults.yaml merge=joy-yaml
 .joy/logs/*.log merge=union
+.joy/logs/*/*.yaml merge=joy-yaml
 ### joy:end
