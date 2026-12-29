@@ -1,0 +1,17 @@
+id: CRYPT-001B-57
+
+title: 'ADR: Crypto agility'
+
+type: decision
+
+status: new
+
+priority: medium
+
+capabilities:
+- conceive
+
+created_by: philipp@joyint.com
+
+created: 2026-12-29T13:47:36.088462460Z
+

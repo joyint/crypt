@@ -1,22 +1,22 @@
 id: CRYPT-0011-A0
+
 title: 'ADR: Selective E2E by default, no Git filters'
+
 type: decision
+
 status: closed
+
 priority: medium
+
 capabilities:
 - conceive
+
 validity: accepted
+
 created_by: ai:claude@joy delegated-by:horst.schwarz@joydev.com
+
 created: 2026-06-15T06:38:08.781418Z
-updated: 2026-06-15T20:38:59.327868Z
-updated_by: ai:claude@joy delegated-by:horst.schwarz@joydev.com
-history:
-- date: 2026-06-15T06:38:08.859384Z
-  by: ai:claude@joy delegated-by:horst.schwarz@joydev.com
-- date: 2026-06-15T20:33:43.099966Z
-  by: ai:claude@joy delegated-by:horst.schwarz@joydev.com
-- date: 2026-06-15T20:38:59.327868Z
-  by: ai:claude@joy delegated-by:horst.schwarz@joydev.com
+
 description: |
   **Status:** Accepted (2026-05)
 
@@ -72,3 +72,14 @@ description: |
   * CRYPT-0010-5A - wrapped-seed Auth, used by Crypt for key wrapping.
   * [Crypt.md](https://docs.int.joydev.com/doc/crypt-selective-encryption-for-joy-dqDnSlnAqC) - the operational spec; current text reflects this ADR.
   * Implementation: [JOY-015A-FD](https://github.com/joyint/joy/blob/HEAD/.joy/items/JOY-015A-FD-repair-crypt-encrypt-on-disk-file.yaml).
+
+history:
+- date: 2026-06-15T06:38:08.859384Z
+  by: ai:claude@joy delegated-by:horst.schwarz@joydev.com
+
+- date: 2026-06-15T20:33:43.099966Z
+  by: ai:claude@joy delegated-by:horst.schwarz@joydev.com
+
+- date: 2026-06-15T20:38:59.327868Z
+  by: ai:claude@joy delegated-by:horst.schwarz@joydev.com
+
