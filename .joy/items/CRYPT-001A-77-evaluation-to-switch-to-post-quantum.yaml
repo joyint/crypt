@@ -57,6 +57,10 @@ comments:
   - date: 2026-12-12T15:37:32.002963698Z
     by: philipp@joyint.com
 
+- author: philipp@joyint.com
+  date: 2026-12-29T13:42:11.519616952Z
+  text: 'Magic number is finalized:'
+
 description: |-
   We need to understand what switching to a post quantum cryptographic algorithm would mean, in terms of feasibility and costs. Currently we use a classical algorithm. The following elements should be considered:
 

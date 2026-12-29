@@ -59,7 +59,11 @@ pub struct DelegationClaims {
 }
 
 /// A delegation token with dual signatures.
-#[derive(Debug, Serialize, Deserialize)]
+///
+/// Its `Debug` is written by hand: `delegation_private_key` is the seed
+/// the AI acts with, and a `{:?}` in a log line, an error or a panic must
+/// not print it.
+#[derive(Serialize, Deserialize)]
 pub struct DelegationToken {
     pub claims: DelegationClaims,
     /// Hex-encoded Ed25519 signature by the delegating human's key.
@@ -77,6 +81,21 @@ pub struct DelegationToken {
     /// `JOY_SESSION` env var while a session is active.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub delegation_private_key: Option<String>,
+}
+
+impl std::fmt::Debug for DelegationToken {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("DelegationToken")
+            .field("claims", &self.claims)
+            .field("delegator_signature", &self.delegator_signature)
+            .field("binding_signature", &self.binding_signature)
+            .field("delegation_public_key", &self.delegation_public_key)
+            .field(
+                "delegation_private_key",
+                &self.delegation_private_key.as_ref().map(|_| "[redacted]"),
+            )
+            .finish()
+    }
 }
 
 /// Cryptographic material used to sign a delegation token.
@@ -329,6 +348,27 @@ mod tests {
                 job: None,
             },
         )
+    }
+
+    /// A token's `{:?}` says a key is there and prints none of it, in
+    /// neither hex case.
+    #[test]
+    fn the_debug_of_a_token_prints_no_key() {
+        let (delegator, _) = test_keypair();
+        let (seed, delegation, _) = fresh_delegation();
+        let token = make_token(&delegator, &delegation, &seed, None);
+        let key = hex::encode(seed);
+        let shown = format!("{token:?} {token:#?}");
+        assert!(!shown.contains(&key), "{shown}");
+        assert!(
+            !shown.to_uppercase().contains(&key.to_uppercase()),
+            "{shown}"
+        );
+        assert!(shown.contains("[redacted]"), "{shown}");
+        assert!(
+            shown.contains("claude"),
+            "the claims stay readable: {shown}"
+        );
     }
 
     #[test]

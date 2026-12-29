@@ -242,10 +242,121 @@ pub fn unwrap_for_member(
     Ok(ZoneKey::from_bytes(arr))
 }
 
+/// The wraps of one crypt grant (CRYPT-001C-FF): the zone key for a
+/// human target, one per operator delegation for an AI target (ADR-041),
+/// and the granter's own wrap, which keeps the granter in a zone the grant
+/// is the first to use. The one computation every caller makes (joy-cli's
+/// `joy crypt grant`, the browser's and the desktop's grant); the seed
+/// and the zone key stay with the caller.
+pub struct Grant {
+    /// The human target's wrap; `None` for an AI target.
+    pub target_wrap: Option<String>,
+    /// `(operator, wrap)` per delegation of an AI target.
+    pub delegation_wraps: Vec<(String, String)>,
+    /// The granter's own wrap of the zone key.
+    pub granter_wrap: String,
+}
+
+/// Wrap `zone_key` for one grant: for `target` (a human's verify key)
+/// and/or for each `(operator, delegation_verifier)` of an AI target, by
+/// the granter whose identity seed and verify key are given.
+pub fn grant(
+    zone_key: &ZoneKey,
+    zone_name: &str,
+    granter_seed: &[u8; 32],
+    granter_verify_key: &PublicKey,
+    target: Option<&PublicKey>,
+    delegations: &[(String, PublicKey)],
+) -> Grant {
+    let wrap = |recipient: &PublicKey| {
+        wrap_for_member(
+            zone_key,
+            zone_name,
+            granter_seed,
+            granter_verify_key,
+            recipient,
+        )
+    };
+    Grant {
+        target_wrap: target.map(wrap),
+        delegation_wraps: delegations
+            .iter()
+            .map(|(operator, verifier)| (operator.clone(), wrap(verifier)))
+            .collect(),
+        granter_wrap: wrap_for_self(zone_key, zone_name, granter_seed),
+    }
+}
+
+/// The zone key a grant hands on: opened from the granter's own wrap, or,
+/// without one, a fresh key for a zone the grant is the first to use
+/// (`true` then). The `joy crypt grant` auto-create, for every caller.
+pub fn zone_key_for_grant(
+    granter_zone_wrap: Option<&str>,
+    zone_name: &str,
+    granter_seed: &[u8; 32],
+) -> Result<(ZoneKey, bool), Error> {
+    match granter_zone_wrap.filter(|w| !w.is_empty()) {
+        Some(wrap_hex) => Ok((unwrap_for_member(wrap_hex, zone_name, granter_seed)?, false)),
+        None => Ok((ZoneKey::generate(), true)),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
     use crate::identity::Keypair;
+
+    // Every wrap of a grant opens to the same zone key for its recipient,
+    // the granter's own included (CRYPT-001C-FF).
+    #[test]
+    fn a_grant_opens_for_every_recipient() {
+        let granter_seed = [1u8; 32];
+        let granter = Keypair::from_seed(&granter_seed).public_key();
+        let human_seed = [2u8; 32];
+        let human = Keypair::from_seed(&human_seed).public_key();
+        let delegation_seed = [3u8; 32];
+        let delegation = Keypair::from_seed(&delegation_seed).public_key();
+        let zk = ZoneKey::generate();
+        let g = grant(
+            &zk,
+            "secret",
+            &granter_seed,
+            &granter,
+            Some(&human),
+            &[("op@example.com".into(), delegation)],
+        );
+        let opens = |wrap: &str, seed: &[u8; 32]| {
+            unwrap_for_member(wrap, "secret", seed)
+                .unwrap()
+                .as_bytes()
+                .to_owned()
+        };
+        assert_eq!(
+            &opens(g.target_wrap.as_deref().unwrap(), &human_seed),
+            zk.as_bytes()
+        );
+        assert_eq!(g.delegation_wraps[0].0, "op@example.com");
+        assert_eq!(
+            &opens(&g.delegation_wraps[0].1, &delegation_seed),
+            zk.as_bytes()
+        );
+        assert_eq!(&opens(&g.granter_wrap, &granter_seed), zk.as_bytes());
+    }
+
+    // An AI grant has no target wrap; a first grant makes the zone's key.
+    #[test]
+    fn an_ai_grant_and_a_new_zone() {
+        let seed = [4u8; 32];
+        let me = Keypair::from_seed(&seed).public_key();
+        let (zk, new) = zone_key_for_grant(None, "fresh", &seed).unwrap();
+        assert!(new);
+        let g = grant(&zk, "fresh", &seed, &me, None, &[]);
+        assert!(g.target_wrap.is_none());
+        assert!(g.delegation_wraps.is_empty());
+        let (again, new) = zone_key_for_grant(Some(&g.granter_wrap), "fresh", &seed).unwrap();
+        assert!(!new);
+        assert_eq!(again.as_bytes(), zk.as_bytes());
+    }
 
     #[test]
     fn self_wrap_roundtrip() {
