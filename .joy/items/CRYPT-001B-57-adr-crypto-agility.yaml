@@ -4,9 +4,12 @@ title: 'ADR: Crypto agility'
 
 type: decision
 
-status: open
+status: in-progress
 
 priority: medium
+
+assignees:
+- member: philipp@joyint.com
 
 capabilities:
 - conceive
