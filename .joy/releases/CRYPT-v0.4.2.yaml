@@ -1,0 +1,17 @@
+version: v0.4.2
+date: 2026-12-31
+previous: v0.4.1
+contributors:
+- id: claude delegated-by:horst.schwarz@joydev.com
+  events: 5
+  items: 2
+- id: horst.schwarz@joydev.com
+  events: 2
+  items: 2
+items:
+  bugs:
+  - id: CRYPT-001B-31
+    title: DelegationToken Debug prints the delegation private key
+  reworks:
+  - id: CRYPT-001B-67
+    title: 'Tests follow the three levels: units, components, end-to-end'
