@@ -3,12 +3,12 @@
 
 //! Delegation tokens and per-(operator, AI) delegation key derivation.
 //!
-//! This is the wasm-portable home of the token machinery (JI-0175-B0): it
-//! depends only on `joy-crypt` and portable data crates, so the CLI, the
-//! platform, and the browser all run the EXACT same token code — no
-//! duplicated claims struct, no diverging signatures. `joy-core`
-//! re-exports these types under `joy_core::auth::token` /
-//! `joy_core::auth::delegation`, mapping [`TokenError`] into its own error.
+//! This is the wasm-portable home of the token machinery: it depends only on
+//! `joy-crypt` and portable data crates, so the CLI, the platform, and the
+//! browser all run the EXACT same token code, with no duplicated claims struct
+//! and no diverging signatures. `joy-core` re-exports these types under
+//! `joy_core::auth::token` / `joy_core::auth::delegation`, mapping
+//! [`TokenError`] into its own error.
 
 pub mod delegation;
 pub mod job;

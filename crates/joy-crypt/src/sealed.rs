@@ -1,15 +1,14 @@
-//! A secret sealed by one member for another (JI-01A7-0F).
+//! A secret sealed by one member for another.
 //!
-//! The sender wraps the plaintext under the pairwise KEK of their own
-//! X25519 secret and the recipient's X25519 public key, both derived from
-//! the Ed25519 identities ([`crate::pairwise`]). Only the two of them can
-//! open it, and the recipient learns from the header who sealed it. The
-//! `info` binds a seal to what it is for, so one made for one purpose
-//! does not open as another.
+//! The sender wraps the plaintext under the pairwise KEK of their own X25519
+//! secret and the recipient's X25519 public key, both derived from the Ed25519
+//! identities ([`crate::pairwise`]). Only the two of them can open it, and the
+//! recipient learns from the header who sealed it. The `info` binds a seal to
+//! what it is for, so one made for one purpose does not open as another.
 //!
 //! Layout, hex-encoded: the sender's 32-byte verify key, then
-//! [`crate::wrap::wrap`] of the plaintext. The same layout as a zone-key
-//! wrap ([`crate::zone::wrap_for_member`]), for any plaintext.
+//! [`crate::wrap::wrap`] of the plaintext. The same layout as a zone-key wrap
+//! ([`crate::zone::wrap_for_member`]), for any plaintext.
 
 use crate::identity::{Keypair, PublicKey};
 use crate::pairwise::pairwise_kek;

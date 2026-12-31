@@ -1,14 +1,14 @@
 // Copyright (c) 2026 Joydev GmbH (joydev.com)
 // SPDX-License-Identifier: LicenseRef-Commercial
 
-//! Chat content-key primitives (ADR JAPP-002A-30 in the app repo).
+//! Chat content-key primitives.
 //!
-//! THE shared half of per-chat encryption: joy-core seals and opens
-//! chats on the server and desktop through these functions, and the
-//! browser (joyint-web-auth WASM) opens them with exactly the same
-//! code, so the two sides can never drift apart. joy-core additionally
-//! owns the model plumbing (wrap header in the chat object, epochs,
-//! participant resolution); nothing here knows the chat model.
+//! THE shared half of per-chat encryption: joy-core seals and opens chats on
+//! the server and desktop through these functions, and the browser
+//! (joyint-web-auth WASM) opens them with exactly the same code, so the two
+//! sides can never drift apart. joy-core additionally owns the model plumbing
+//! (wrap header in the chat object, epochs, participant resolution); nothing
+//! here knows the chat model.
 //!
 //! Formats, fixed here and nowhere else:
 //! - wrap KEK info: `crypt-zone:chat:<chat_id>#<epoch>` (the generic
