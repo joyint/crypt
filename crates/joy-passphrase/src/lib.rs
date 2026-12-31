@@ -1,30 +1,29 @@
 // Copyright (c) 2026 Joydev GmbH (joydev.com)
 // SPDX-License-Identifier: MIT
 
-//! joy-passphrase: how strong a passphrase is, judged the same way on
-//! every surface (JI-01A5-93, CRYPT-0016-B0).
+//! joy-passphrase: how strong a passphrase is, judged the same way on every
+//! surface.
 //!
-//! The estimate is zxcvbn's (Dropbox; Wheeler and Lowe, "zxcvbn:
-//! Low-Budget Password Strength Estimation", USENIX Security 2016), as
-//! the Rust crate `zxcvbn` implements it. Its guess count becomes bits
-//! (`log2(guesses)`), and the bits fall into five levels at fixed
-//! thresholds. The crate's own 0 to 4 score is not used: it saturates
-//! at 10^10 guesses, about 33 bit, which is a threshold for online
-//! guessing, not for an attacker who holds the wrapped seed.
+//! The estimate is zxcvbn's (Dropbox; Wheeler and Lowe, "zxcvbn: Low-Budget
+//! Password Strength Estimation", USENIX Security 2016), as the Rust crate
+//! `zxcvbn` implements it. Its guess count becomes bits (`log2(guesses)`), and
+//! the bits fall into five levels at fixed thresholds. The crate's own 0 to 4
+//! score is not used: it saturates at 10^10 guesses, about 33 bit, which is a
+//! threshold for online guessing, not for an attacker who holds the wrapped
+//! seed.
 //!
-//! The levels inform; nothing here enforces a minimum. The only
-//! refusal is an empty passphrase, because an empty one cannot be
-//! derived from. Nothing is normalised: the bytes judged here are the
-//! bytes Argon2id will hash.
+//! The levels inform; nothing here enforces a minimum. The only refusal is an
+//! empty passphrase, because an empty one cannot be derived from. Nothing is
+//! normalised: the bytes judged here are the bytes Argon2id will hash.
 //!
-//! The bits are the estimate as zxcvbn computes it, with no ceiling:
-//! since 3.1.2 the Rust crate counts past 2^64 guesses (up to 3.1.1 its
-//! logarithm stopped there, which read as exactly 64 bit; CRYPT-0018-87).
-//! The text shows them as a whole number, rounded to the nearest bit.
+//! The bits are the estimate as zxcvbn computes it, with no ceiling: since
+//! 3.1.2 the Rust crate counts past 2^64 guesses (up to 3.1.1 its logarithm
+//! stopped there, which read as exactly 64 bit). The text shows them as a whole
+//! number, rounded to the nearest bit.
 //!
-//! The crate has no dependency on joy-crypt and builds for native
-//! targets and for wasm32-unknown-unknown alike, so the CLI, the desktop
-//! and the browser agree to the bit.
+//! The crate has no dependency on joy-crypt and builds for native targets and
+//! for wasm32-unknown-unknown alike, so the CLI, the desktop and the browser
+//! agree to the bit.
 
 #![forbid(unsafe_code)]
 
@@ -64,9 +63,8 @@ pub enum Level {
 /// guesses per second per GPU with joy-crypt's parameters (64 MiB, t=3).
 pub const THRESHOLDS: [f64; 4] = [28.0, 45.0, 60.0, 64.0];
 
-/// The one sentence a person confirms to keep an insufficient passphrase
-/// (operator 2026-10-12): the CLI asks it with (y/N), the app shows it
-/// as the checkbox under the meter.
+/// The one sentence a person confirms to keep an insufficient passphrase: the
+/// CLI asks it with (y/N), the app shows it as the checkbox under the meter.
 pub const RISK_SENTENCE: &str = "I know and accept the risk.";
 
 impl Level {
@@ -154,8 +152,8 @@ pub fn strength(passphrase: &str) -> Strength {
     }
 }
 
-/// Whether a passphrase may be set at all. Only an empty one is refused;
-/// the strength is shown, never enforced (JI-01A5-93 point 5).
+/// Whether a passphrase may be set at all. Only an empty one is refused; the
+/// strength is shown, never enforced.
 pub fn accept(passphrase: &str) -> Result<(), Error> {
     if passphrase.is_empty() {
         return Err(Error::Empty);

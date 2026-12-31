@@ -1,26 +1,25 @@
 //! Zone keys and per-member wraps.
 //!
-//! Each Crypt zone has one AES-256-GCM key. Per-member wraps use the
-//! member's Ed25519-derived public key. A member with a wrap for a
-//! zone is Tier 1 for that zone; without, Tier 2 (see Crypt.md).
+//! Each Crypt zone has one AES-256-GCM key. Per-member wraps use the member's
+//! Ed25519-derived public key. A member with a wrap for a zone is Tier 1 for
+//! that zone; without, Tier 2 (see Crypt.md).
 //!
-//! Per-member access is granted by wrapping the zone key under a KEK
-//! derived from a pairwise X25519 ECDH between the granter's identity
-//! and the recipient's identity (ADR-038, JOY-0157-86). Going through
-//! identity material that is stable across passphrase rotation (ADR-039)
-//! means passphrase changes do not invalidate Crypt access.
+//! Per-member access is granted by wrapping the zone key under a KEK derived
+//! from a pairwise X25519 ECDH between the granter's identity and the
+//! recipient's identity. Going through identity material that is stable across
+//! passphrase rotation means passphrase changes do not invalidate Crypt access.
 //!
-//! Wrap format on disk: hex-encoded
-//! `granter_verify_key (32 bytes) || nonce (12) || ciphertext || tag (16)`.
+//! Wrap format on disk: hex-encoded `granter_verify_key (32 bytes) || nonce
+//! (12) || ciphertext || tag (16)`.
 //!
-//! Self-wrap (auto-create on `joy crypt add`) is the special case where
-//! granter and recipient are the same member; the wrap format is
-//! identical so the unwrap path is uniform.
+//! Self-wrap (auto-create on `joy crypt add`) is the special case where granter
+//! and recipient are the same member; the wrap format is identical so the
+//! unwrap path is uniform.
 //!
-//! These are the primitive zone/blob operations; the joy item, auth-token
-//! and Project models live in joy-core, which re-exports this module's API
-//! from `joy_core::crypt` and keeps the domain glue (active-session context
-//! and `platform_zone_keys`) there.
+//! These are the primitive zone/blob operations; the joy item, auth-token and
+//! Project models live in joy-core, which re-exports this module's API from
+//! `joy_core::crypt` and keeps the domain glue (active-session context and
+//! `platform_zone_keys`) there.
 
 use crate::error::Error;
 use crate::identity::{Keypair, PublicKey};
@@ -37,16 +36,14 @@ pub const FILTER_MAGIC: &[u8; 8] = b"JOYCRYPT";
 /// On-disk blob format version. Bump on incompatible changes.
 pub const FILTER_VERSION: u8 = 1;
 
-/// Encrypt content for a zone in the Git-filter blob format
-/// (JOY-014B-09):
+/// Encrypt content for a zone in the Git-filter blob format:
 ///
-/// `JOYCRYPT || version (1) || zone-name-len (1) || zone-name ||
-///  nonce (12) || ciphertext+tag`.
+/// `JOYCRYPT || version (1) || zone-name-len (1) || zone-name || nonce (12) ||
+/// ciphertext+tag`.
 ///
-/// The magic header is required so the filter (`joy crypt-filter clean`)
-/// can refuse to operate on plaintext that was already encrypted, and
-/// the textconv path can short-circuit on already-plaintext history
-/// objects.
+/// The magic header is required so the filter (`joy crypt-filter clean`) can
+/// refuse to operate on plaintext that was already encrypted, and the textconv
+/// path can short-circuit on already-plaintext history objects.
 pub fn encrypt_blob(zone_name: &str, zone_key: &ZoneKey, plaintext: &[u8]) -> Vec<u8> {
     let mut nonce = [0u8; 12];
     rand::thread_rng().fill_bytes(&mut nonce);
@@ -242,12 +239,11 @@ pub fn unwrap_for_member(
     Ok(ZoneKey::from_bytes(arr))
 }
 
-/// The wraps of one crypt grant (CRYPT-001C-FF): the zone key for a
-/// human target, one per operator delegation for an AI target (ADR-041),
-/// and the granter's own wrap, which keeps the granter in a zone the grant
-/// is the first to use. The one computation every caller makes (joy-cli's
-/// `joy crypt grant`, the browser's and the desktop's grant); the seed
-/// and the zone key stay with the caller.
+/// The wraps of one crypt grant: the zone key for a human target, one per
+/// operator delegation for an AI target, and the granter's own wrap, which
+/// keeps the granter in a zone the grant is the first to use. The one
+/// computation every caller makes (joy-cli's `joy crypt grant`, the browser's
+/// and the desktop's grant); the seed and the zone key stay with the caller.
 pub struct Grant {
     /// The human target's wrap; `None` for an AI target.
     pub target_wrap: Option<String>,
@@ -306,8 +302,8 @@ mod tests {
     use super::*;
     use crate::identity::Keypair;
 
-    // Every wrap of a grant opens to the same zone key for its recipient,
-    // the granter's own included (CRYPT-001C-FF).
+    // Every wrap of a grant opens to the same zone key for its recipient, the
+    // granter's own included.
     #[test]
     fn a_grant_opens_for_every_recipient() {
         let granter_seed = [1u8; 32];
@@ -473,9 +469,8 @@ mod tests {
 
     #[test]
     fn passphrase_change_does_not_invalidate_wrap() {
-        // The wrap is keyed by the recipient's seed, which under
-        // ADR-039 is stable across passphrase rotation. Simulate by
-        // unwrapping with the same seed twice.
+        // The wrap is keyed by the recipient's seed, which is stable across
+        // passphrase rotation. Simulate by unwrapping with the same seed twice.
         let zk = ZoneKey::generate();
         let seed = [7u8; 32];
         let wrap_hex = wrap_for_self(&zk, DEFAULT_ZONE, &seed);

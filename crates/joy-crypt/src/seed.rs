@@ -1,11 +1,11 @@
 // Copyright (c) 2026 Joydev GmbH (joydev.com)
 // SPDX-License-Identifier: MIT
 
-//! Wrapped-seed identity helpers (ADR-039).
+//! Wrapped-seed identity helpers.
 //!
-//! Each member holds a randomly generated 32-byte seed. The Ed25519
-//! identity keypair derives from this seed. The seed is stored in the
-//! member's file under `.joy/members/` as two AES-256-GCM ciphertexts:
+//! Each member holds a randomly generated 32-byte seed. The Ed25519 identity
+//! keypair derives from this seed. The seed is stored in the member's file
+//! under `.joy/members/` as two AES-256-GCM ciphertexts:
 //!
 //! - `seed_wrap`: encrypted under a KEK derived from
 //!   `passphrase + kdf_nonce` via Argon2id.
@@ -13,8 +13,8 @@
 //!   recovery key via Argon2id (same `kdf_nonce`).
 //!
 //! Either wrap unlocks the same seed; the keypair stays stable across
-//! passphrase rotation. The recovery key itself is displayed once at
-//! `joy auth init` and stored externally by the user.
+//! passphrase rotation. The recovery key itself is displayed once at `joy auth
+//! init` and stored externally by the user.
 
 use crate::kdf::{derive_argon2id, DerivedKey, Salt};
 use crate::wrap;
@@ -126,11 +126,10 @@ pub fn wrap_seed_with_recovery(
     Ok(hex::encode(wrapped))
 }
 
-/// Rewrap a seed under a new passphrase (CRYPT-0017-E7): unwrap with
-/// the current one (a wrong one fails as every unlock does), wrap the
-/// same seed under the new passphrase KEK with the same `kdf_nonce`.
-/// The recovery wrap and the identity are untouched. One function for
-/// the CLI, the desktop and the browser.
+/// Rewrap a seed under a new passphrase: unwrap with the current one (a wrong
+/// one fails as every unlock does), wrap the same seed under the new passphrase
+/// KEK with the same `kdf_nonce`. The recovery wrap and the identity are
+/// untouched. One function for the CLI, the desktop and the browser.
 pub fn rewrap_seed_with_passphrase(
     wrap_hex: &str,
     current: &str,
@@ -159,11 +158,10 @@ pub fn unwrap_seed_with_passphrase(
     Ok(Seed::from_bytes(arr))
 }
 
-/// Lazy-migration wrap (ADR-039 §"Migration is non-disruptive"): when
-/// the legacy Argon2id-derived KEK already equals the seed (because the
-/// pre-wrapped-seed model used the KEK directly as the Ed25519 seed),
-/// wrap the seed under itself. Subsequent passphrase changes decouple
-/// the KEK from the seed naturally.
+/// Lazy-migration wrap: when the legacy Argon2id-derived KEK already equals the
+/// seed (because the pre-wrapped-seed model used the KEK directly as the
+/// Ed25519 seed), wrap the seed under itself. Subsequent passphrase changes
+/// decouple the KEK from the seed naturally.
 pub fn wrap_seed_for_migration(seed: &Seed) -> String {
     let wrapped = wrap::wrap(seed.as_bytes(), seed.as_bytes());
     hex::encode(wrapped)

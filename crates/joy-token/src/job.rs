@@ -1,17 +1,17 @@
 // Copyright (c) 2026 Joydev GmbH (joydev.com)
 // SPDX-License-Identifier: MIT
 
-//! The token of one job, issued and sealed (JI-01A7-0F).
+//! The token of one job, issued and sealed.
 //!
-//! A person who puts a job to work issues a delegation token for the
-//! job's AI assignee: valid [`DAYS`] days, for this one job, with their
-//! grant as it stands. It is sealed for the platform that runs the job
+//! A person who puts a job to work issues a delegation token for the job's AI
+//! assignee: valid [`DAYS`] days, for this one job, with their grant as it
+//! stands. It is sealed for the platform that runs the job
 //! ([`joy_crypt::sealed`]), so that platform alone reads it.
 //!
-//! What goes into it is a [`JobTokenRequest`], which the host that knows
-//! the project builds; what makes it is here, so the CLI, the desktop
-//! and the browser issue the same token with the same code. Only the
-//! person's seed is added, and it never leaves the call.
+//! What goes into it is a [`JobTokenRequest`], which the host that knows the
+//! project builds; what makes it is here, so the CLI, the desktop and the
+//! browser issue the same token with the same code. Only the person's seed is
+//! added, and it never leaves the call.
 
 use chrono::{DateTime, Duration, Utc};
 use serde::{Deserialize, Serialize};

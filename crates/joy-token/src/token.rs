@@ -1,20 +1,18 @@
 // Copyright (c) 2026 Joydev GmbH (joydev.com)
 // SPDX-License-Identifier: MIT
 
-//! AI delegation tokens with dual signatures (ADR-023, refined by ADR-033 and
-//! ADR-041).
+//! AI delegation tokens with dual signatures.
 //!
 //! Each token carries two Ed25519 signatures:
-//! 1. Delegator signature (human's identity key) — proves authorization
-//! 2. Binding signature (stable delegation key per (human, AI)) — binds to
+//! 1. Delegator signature (human's identity key): proves authorization
+//! 2. Binding signature (stable delegation key per (human, AI)): binds to
 //!    the public key recorded in `project.yaml` under
 //!    `members[<human>].ai_delegations[<ai-member>].delegation_verifier`.
 //!
-//! Tokens carry a `scopes` claim (ADR-041 §3). The default `["auth"]` lets
-//! the AI run joy commands as the AI member. With `--crypt` (`["auth",
-//! "crypt"]`) the token additionally embeds the delegation private key as
-//! a 32-byte Ed25519 seed so the AI can unwrap zone keys for the duration
-//! of the token's TTL.
+//! Tokens carry a `scopes` claim. The default `["auth"]` lets the AI run joy
+//! commands as the AI member. With `--crypt` (`["auth", "crypt"]`) the token
+//! additionally embeds the delegation private key as a 32-byte Ed25519 seed so
+//! the AI can unwrap zone keys for the duration of the token's TTL.
 //!
 //! Tokens are passed via `--token` flag or `JOY_TOKEN` env var to `joy auth`.
 use chrono::{DateTime, Duration, Utc};
@@ -31,8 +29,8 @@ fn default_scopes() -> Vec<String> {
     vec!["auth".to_string()]
 }
 
-/// Scope value indicating the token additionally carries the delegation
-/// private key for Crypt unwrap (ADR-041).
+/// Scope value indicating the token additionally carries the delegation private
+/// key for Crypt unwrap.
 pub const SCOPE_CRYPT: &str = "crypt";
 /// Scope value for ordinary AI command authentication (default).
 pub const SCOPE_AUTH: &str = "auth";
@@ -41,8 +39,8 @@ pub const SCOPE_AUTH: &str = "auth";
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct DelegationClaims {
     /// Unique identifier for this specific token (UUID v4). Used to detect
-    /// replay: once a token has been redeemed, subsequent redemption
-    /// attempts for the same `token_id` are rejected (ADR-033).
+    /// replay: once a token has been redeemed, subsequent redemption attempts
+    /// for the same `token_id` are rejected.
     pub token_id: String,
     pub ai_member: String,
     pub delegated_by: String,
@@ -75,10 +73,10 @@ pub struct DelegationToken {
     /// aid for debugging and for error messages pointing at a mismatch.
     pub delegation_public_key: String,
     /// Hex-encoded 32-byte Ed25519 seed for the delegation keypair. Present
-    /// only on tokens with `crypt` scope; lets the AI re-derive the
-    /// delegation keypair to unwrap zone keys (ADR-041 §2). Never persisted
-    /// on the AI's disk; it travels in the token string and lives in the
-    /// `JOY_SESSION` env var while a session is active.
+    /// only on tokens with `crypt` scope; lets the AI re-derive the delegation
+    /// keypair to unwrap zone keys. Never persisted on the AI's disk; it
+    /// travels in the token string and lives in the `JOY_SESSION` env var while
+    /// a session is active.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub delegation_private_key: Option<String>,
 }
@@ -123,10 +121,10 @@ pub struct TokenIssueParams<'a> {
     /// in the signed claims as one more scope, [`grant_scope`] reads it
     /// back. `None` leaves it out, as every token before had it.
     pub grant: Option<&'a str>,
-    /// The one job this token is for (JI-01A7-0F): a session from it
-    /// writes that job and the items it names, nothing else. It rides in
-    /// the signed claims as one more scope, [`job_scope`] reads it back.
-    /// `None` is a token for everything its member may do.
+    /// The one job this token is for: a session from it writes that job and the
+    /// items it names, nothing else. It rides in the signed claims as one more
+    /// scope, [`job_scope`] reads it back. `None` is a token for everything its
+    /// member may do.
     pub job: Option<&'a str>,
 }
 
