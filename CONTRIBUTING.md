@@ -6,6 +6,8 @@ How to change the crypt crates (joy-crypt, joy-passphrase, joy-token) and how th
 
 Every change is tied to a Joy item; every commit references it, or `[no-item]` for infrastructure commits without one. Work on a branch, run `just check`, open a pull request against `main`. joy, the platform and the app build against this checkout: run `just check` there too (or in the umbrella) before you commit a change here.
 
+**Comments explain function.** A comment says what the code does where the code does not show it, as briefly as possible. History, reasons for decisions, dates, names and Joy item ids do not belong there; `git blame` leads to the item. `just check` enforces this for ids, names and dates. No Joy item id in text a user sees.
+
 ## Testing
 
 There are three kinds of tests and they are never mixed.
