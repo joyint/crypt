@@ -1,0 +1,5 @@
+branch: "chore/close-items"
+day: 2026-12-31
+checksum: { value: "sha256:798120b56fd13980dd54626d6bc8fa185b057508539329f6409151b0ebe47a38", by: "horst.schwarz@joydev.com", at: "2026-12-31T14:32:00.906Z", events: 1 }
+events:
+- { at: "2026-12-31T14:32:00.906Z", target: "CRYPT-001D-E8", event: item.status_changed, by: "horst.schwarz@joydev.com", details: "in-progress -> closed" }
