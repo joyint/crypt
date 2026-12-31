@@ -1,0 +1,6 @@
+branch: "chore/close-proven-items"
+day: 2026-12-30
+checksum: { value: "sha256:489e927c5b92bdb0eedf1c8537e4e851426822a72359a957173ca87a253e65e1", by: "horst.schwarz@joydev.com", at: "2026-12-30T23:59:54.202Z", events: 2 }
+events:
+- { at: "2026-12-30T23:59:54.187Z", target: "CRYPT-001B-31", event: item.status_changed, by: "horst.schwarz@joydev.com", details: "review -> closed" }
+- { at: "2026-12-30T23:59:54.202Z", target: "CRYPT-001B-67", event: item.status_changed, by: "horst.schwarz@joydev.com", details: "review -> closed" }
